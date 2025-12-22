@@ -181,6 +181,45 @@ function createParticles() {
 }
 createParticles();
 
+// --- STREAK LOGIC ---
+function addXP(amount) {
+  var oldLevel = Math.floor(gameState.xp / 100);
+  gameState.xp += amount;
+  var newLevel = Math.floor(gameState.xp / 100);
+  document.getElementById('xp-bar').style.width = (gameState.xp % 100) + '%';
+
+  if (newLevel > oldLevel) {
+    showConfetti();
+    showMotivation();
+  }
+  saveGameState();
+}
+
+function incrementStreak() {
+  gameState.cardsToday++;
+  gameState.totalCards++;
+  gameState.streak++;
+
+  // Update UI immediately
+  document.getElementById('streak-count').innerText = gameState.streak;
+
+  // Check achievements
+  if (gameState.totalCards === 1) showAchievement('first_word');
+  if (gameState.streak === 5) showAchievement('streak_5');
+  if (gameState.streak === 10) showAchievement('streak_10');
+  if (gameState.cardsToday === 10) showAchievement('cards_10');
+  if (gameState.totalCards === 50) showAchievement('cards_50');
+  if (gameState.totalCards === 100) showAchievement('cards_100');
+
+  addXP(10);
+
+  if (gameState.streak % 5 === 0 && gameState.streak > 0) {
+    showMotivation();
+  }
+
+  saveGameState();
+}
+
 // ========================================
 // 📚 ENHANCED DICTIONARY
 // ========================================
@@ -338,6 +377,7 @@ document.getElementById('typing-input').addEventListener('keydown', function(e) 
       this.classList.add('correct');
       showConfetti();
       showMotivation();
+      incrementStreak(); // Increment streak on correct answer
     } else {
       this.classList.remove('correct');
       this.classList.add('incorrect');
