@@ -157,27 +157,8 @@ function addXP(amount) {
   saveGameState();
 }
 
-function recordCardView() {
-  gameState.cardsToday++;
-  gameState.totalCards++;
-  gameState.streak++;
-  
-  // Check achievements
-  if (gameState.totalCards === 1) showAchievement('first_word');
-  if (gameState.streak === 5) showAchievement('streak_5');
-  if (gameState.streak === 10) showAchievement('streak_10');
-  if (gameState.cardsToday === 10) showAchievement('cards_10');
-  if (gameState.totalCards === 50) showAchievement('cards_50');
-  if (gameState.totalCards === 100) showAchievement('cards_100');
-  
-  addXP(10);
-  
-  if (gameState.streak % 5 === 0 && gameState.streak > 0) {
-    showMotivation();
-  }
-  
-  saveGameState();
-}
+// Function removed: recordCardView()
+// Streak logic moved to back card (typing practice) as per user request.
 
 // Create lightweight particles (reduced for mobile)
 function createParticles() {

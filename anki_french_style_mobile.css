@@ -27,9 +27,14 @@
   line-height: 1.5;
   margin: 0;
   padding: 15px;
+  padding-bottom: 80px; /* Increased padding for bottom bar visibility */
   min-height: 100vh;
+  /* Use dynamic viewport height for mobile browsers if supported */
+  min-height: 100dvh;
   position: relative;
   overflow-x: hidden;
+  overflow-y: auto; /* Ensure vertical scrolling is enabled */
+  -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
   -webkit-font-smoothing: antialiased;
 }
 
