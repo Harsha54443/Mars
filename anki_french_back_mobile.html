@@ -433,22 +433,32 @@ var voicesLoaded = false;
 var frenchVoices = [];
 
 // Load voices - critical for mobile
+var preferredVoices = ['Thomas', 'Amelie', 'Eloquence', 'Edi', 'Flo', 'Grandpa', 'Reed', 'Rocko'];
+
+function findPreferredVoice(voices) {
+  for (var i = 0; i < preferredVoices.length; i++) {
+    var name = preferredVoices[i].toLowerCase();
+    var match = voices.find(function(v) { return v.name.toLowerCase().includes(name); });
+    if (match) return match;
+  }
+  // Fallback to any French voice
+  return voices.find(function(v) { return v.lang.startsWith('fr'); });
+}
+
 function loadVoices() {
   return new Promise(function(resolve) {
     var voices = window.speechSynthesis.getVoices();
     if (voices.length > 0) {
-      frenchVoices = voices.filter(function(v) { 
-        return v.lang.startsWith('fr');
-      });
+      var bestVoice = findPreferredVoice(voices);
+      if (bestVoice) frenchVoices = [bestVoice];
       voicesLoaded = true;
       resolve();
     } else {
       // iOS needs this event
       window.speechSynthesis.onvoiceschanged = function() {
         voices = window.speechSynthesis.getVoices();
-        frenchVoices = voices.filter(function(v) { 
-          return v.lang.startsWith('fr');
-        });
+        var bestVoice = findPreferredVoice(voices);
+        if (bestVoice) frenchVoices = [bestVoice];
         voicesLoaded = true;
         resolve();
       };
@@ -563,4 +573,7 @@ function toEnglishPhonetics(text) {
 
 // Initialize voices on load
 loadVoices();
+
+// Add XP for reviewing the card (Back side revealed)
+addXP(10);
 </script>
