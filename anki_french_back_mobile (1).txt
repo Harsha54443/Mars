@@ -1,0 +1,526 @@
+<!-- ========================================
+     📱 MOBILE-OPTIMIZED FRENCH ANKI - BACK CARD
+     iPhone 13 & Anki Mobile App Friendly
+     ======================================== -->
+
+<!-- XP Progress Bar -->
+<div class="xp-bar-container">
+  <div class="xp-bar" id="xp-bar"></div>
+</div>
+
+<!-- Streak Indicator (now on back card) -->
+<div class="streak-container" id="streak-container">
+  <span class="streak-flame">🔥</span>
+  <span class="streak-count" id="streak-count">0</span>
+</div>
+
+<!-- Lightweight Particles Background -->
+<div class="particles-container" id="particles"></div>
+
+<!-- Confetti Container -->
+<div class="confetti-container" id="confetti"></div>
+
+<!-- Motivation Banner -->
+<div class="motivation-banner" id="motivation"></div>
+
+<!-- Achievement Popup -->
+<div class="achievement-popup" id="achievement">
+  <span class="achievement-icon">🏆</span>
+  <div class="achievement-text">
+    <div class="achievement-title">Achievement Unlocked!</div>
+    <div class="achievement-desc" id="achievement-desc"></div>
+  </div>
+</div>
+
+<!-- Main Word Display -->
+<div class="french-main" id="french-back">{{Front}}</div>
+<div class="english-meaning">{{Back}}</div>
+
+<!-- Frequency Badge -->
+<div id="frequency-container"></div>
+
+<!-- Grammar Tip -->
+<div id="grammar-container"></div>
+
+<hr class="separator">
+
+<!-- Context Card -->
+<div class="context-card">
+  <div id="context-sentence" class="french-sentence">{{Context Sentence}}</div>
+  
+  <!-- Waveform Animation -->
+  <div class="waveform-container" id="waveform">
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+    <div class="wave-bar"></div>
+  </div>
+
+  <button class="replay-button" onclick="speakBackFull()">
+    ▶ Play Sentence
+  </button>
+
+  <div class="english-sentence">{{Context Meaning}}</div>
+</div>
+
+<!-- Related Words -->
+<div id="related-container"></div>
+
+<!-- Mnemonic -->
+<div id="mnemonic-container"></div>
+
+<!-- Typing Practice (moved to back card) -->
+<div class="typing-practice" id="typing-practice">
+  <input type="text" class="typing-input" id="typing-input" placeholder="Type the word to practice..." autocomplete="off" spellcheck="false">
+  <div class="typing-hint">Practice typing • Tap Enter to check</div>
+</div>
+
+<!-- Image -->
+<div class="image-box">{{Image}}</div>
+
+<script>
+// ========================================
+// 🎮 GAMIFICATION SYSTEM
+// ========================================
+
+var gameState = JSON.parse(localStorage.getItem('frenchAnkiGame') || '{}');
+if (!gameState.streak) gameState.streak = 0;
+if (!gameState.xp) gameState.xp = 0;
+if (!gameState.cardsToday) gameState.cardsToday = 0;
+if (!gameState.lastDate) gameState.lastDate = new Date().toDateString();
+if (!gameState.achievements) gameState.achievements = [];
+if (!gameState.totalCards) gameState.totalCards = 0;
+
+if (gameState.lastDate !== new Date().toDateString()) {
+  gameState.cardsToday = 0;
+  gameState.lastDate = new Date().toDateString();
+}
+
+document.getElementById('streak-count').innerText = gameState.streak;
+document.getElementById('xp-bar').style.width = (gameState.xp % 100) + '%';
+
+var motivationalMessages = [
+  "Tu es génial! 🌟", "Excellent travail! 💪", "Continue comme ça! 🚀",
+  "Bravo! 👏", "Formidable! ✨", "Magnifique! 🎉", "Super! 🔥",
+  "Incroyable! 💫", "Fantastique! 🎯", "Parfait! 💯"
+];
+
+var achievements = {
+  'first_word': { icon: '🎯', title: 'First Steps', desc: 'Learned your first word!' },
+  'streak_5': { icon: '🔥', title: 'On Fire', desc: '5 words in a row!' },
+  'streak_10': { icon: '🔥🔥', title: 'Blazing', desc: '10 words in a row!' },
+  'cards_10': { icon: '📚', title: 'Bookworm', desc: '10 cards today!' },
+  'cards_50': { icon: '🎓', title: 'Scholar', desc: '50 cards total!' },
+  'cards_100': { icon: '👑', title: 'Master', desc: '100 cards total!' },
+  'sentence_master': { icon: '📝', title: 'Sentence Master', desc: 'Listened to 20 sentences!' }
+};
+
+function saveGameState() {
+  localStorage.setItem('frenchAnkiGame', JSON.stringify(gameState));
+}
+
+function showMotivation() {
+  var msg = motivationalMessages[Math.floor(Math.random() * motivationalMessages.length)];
+  var el = document.getElementById('motivation');
+  el.innerText = msg;
+  el.classList.add('show');
+  setTimeout(function() { el.classList.remove('show'); }, 2000);
+}
+
+function showConfetti() {
+  var container = document.getElementById('confetti');
+  container.classList.add('active');
+  var colors = ['#ff6b6b', '#4ecdc4', '#ffe66d', '#a855f7', '#4facfe', '#f48fb1'];
+  
+  // Reduced confetti for mobile performance
+  for (var i = 0; i < 30; i++) {
+    var confetti = document.createElement('div');
+    confetti.className = 'confetti';
+    confetti.style.left = Math.random() * 100 + '%';
+    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.animationDelay = Math.random() * 0.3 + 's';
+    confetti.style.transform = 'rotate(' + Math.random() * 360 + 'deg)';
+    container.appendChild(confetti);
+  }
+  
+  setTimeout(function() {
+    container.classList.remove('active');
+    container.innerHTML = '';
+  }, 2500);
+}
+
+function showAchievement(key) {
+  if (gameState.achievements.indexOf(key) === -1) {
+    gameState.achievements.push(key);
+    saveGameState();
+    
+    var ach = achievements[key];
+    var popup = document.getElementById('achievement');
+    popup.querySelector('.achievement-icon').innerText = ach.icon;
+    popup.querySelector('.achievement-title').innerText = ach.title;
+    popup.querySelector('#achievement-desc').innerText = ach.desc;
+    popup.classList.add('show');
+    
+    showConfetti();
+    
+    setTimeout(function() { popup.classList.remove('show'); }, 4000);
+  }
+}
+
+function createParticles() {
+  var container = document.getElementById('particles');
+  for (var i = 0; i < 10; i++) {
+    var particle = document.createElement('div');
+    particle.className = 'particle';
+    particle.style.left = Math.random() * 100 + '%';
+    particle.style.animationDelay = Math.random() * 20 + 's';
+    particle.style.animationDuration = (20 + Math.random() * 10) + 's';
+    container.appendChild(particle);
+  }
+}
+createParticles();
+
+// ========================================
+// 📚 ENHANCED DICTIONARY
+// ========================================
+
+var frenchDict = {
+  "le": {def: "the (masc)", freq: "high", grammar: "Definite article for masculine nouns", related: ["la", "les"]},
+  "la": {def: "the (fem)", freq: "high", grammar: "Definite article for feminine nouns", related: ["le", "les"]},
+  "les": {def: "the (plural)", freq: "high", grammar: "Definite article for all plural nouns", related: ["le", "la"]},
+  "un": {def: "a/an (masc)", freq: "high", grammar: "Indefinite article - masculine", related: ["une", "des"]},
+  "une": {def: "a/an (fem)", freq: "high", grammar: "Indefinite article - feminine", related: ["un", "des"]},
+  "je": {def: "I", freq: "high", grammar: "Subject pronoun - 1st person singular"},
+  "tu": {def: "you (informal)", freq: "high", grammar: "Informal 'you' for friends/family"},
+  "il": {def: "he/it", freq: "high", grammar: "3rd person masculine singular"},
+  "elle": {def: "she/it", freq: "high", grammar: "3rd person feminine singular"},
+  "on": {def: "one/we", freq: "high", grammar: "Impersonal 'one' or informal 'we'"},
+  "nous": {def: "we", freq: "high", grammar: "1st person plural (formal)"},
+  "vous": {def: "you (formal/plural)", freq: "high", grammar: "Formal or plural 'you'"},
+  "ils": {def: "they (masc)", freq: "high", grammar: "Masculine/mixed plural"},
+  "elles": {def: "they (fem)", freq: "high", grammar: "All-feminine plural"},
+  "être": {def: "to be", freq: "high", grammar: "Irregular: suis, es, est, sommes, êtes, sont", mnemonic: "ÊTRE = essential!"},
+  "avoir": {def: "to have", freq: "high", grammar: "Irregular: ai, as, a, avons, avez, ont", mnemonic: "A-VOIR what you have!"},
+  "faire": {def: "to do/make", freq: "high", grammar: "Irregular: fais, fais, fait, faisons, faites, font"},
+  "aller": {def: "to go", freq: "high", grammar: "Irregular: vais, vas, va, allons, allez, vont"},
+  "pouvoir": {def: "can/to be able", freq: "high", grammar: "Modal verb + infinitive", mnemonic: "POUVOIR = POWER!"},
+  "vouloir": {def: "to want", freq: "high", grammar: "Modal verb: veux, veux, veut, voulons, voulez, veulent"},
+  "devoir": {def: "must/to owe", freq: "high", grammar: "Modal verb for obligation"},
+  "suis": {def: "am (être)", freq: "high", grammar: "Je suis = I am"},
+  "es": {def: "are (être)", freq: "high", grammar: "Tu es = You are"},
+  "est": {def: "is (être)", freq: "high", grammar: "Il/Elle est = He/She is"},
+  "sommes": {def: "are (être)", freq: "high", grammar: "Nous sommes = We are"},
+  "êtes": {def: "are (être)", freq: "high", grammar: "Vous êtes = You are"},
+  "sont": {def: "are (être)", freq: "high", grammar: "Ils/Elles sont = They are"},
+  "ai": {def: "have (avoir)", freq: "high", grammar: "J'ai = I have"},
+  "as": {def: "have (avoir)", freq: "high", grammar: "Tu as = You have"},
+  "a": {def: "has (avoir)", freq: "high", grammar: "Il/Elle a = He/She has"},
+  "avons": {def: "have (avoir)", freq: "high", grammar: "Nous avons = We have"},
+  "avez": {def: "have (avoir)", freq: "high", grammar: "Vous avez = You have"},
+  "ont": {def: "have (avoir)", freq: "high", grammar: "Ils/Elles ont = They have"},
+  "vais": {def: "go (aller)", freq: "high", grammar: "Je vais = I go/am going"},
+  "vas": {def: "go (aller)", freq: "high", grammar: "Tu vas = You go"},
+  "va": {def: "goes (aller)", freq: "high", grammar: "Il/Elle va = He/She goes"},
+  "peux": {def: "can (pouvoir)", freq: "high", grammar: "Je peux/Tu peux = I/You can"},
+  "peut": {def: "can (pouvoir)", freq: "high", grammar: "Il/Elle peut = He/She can"},
+  "veux": {def: "want (vouloir)", freq: "high", grammar: "Je veux/Tu veux = I/You want"},
+  "veut": {def: "wants (vouloir)", freq: "high", grammar: "Il/Elle veut = He/She wants"},
+  "dois": {def: "must (devoir)", freq: "high", grammar: "Je dois/Tu dois = I/You must"},
+  "doit": {def: "must (devoir)", freq: "high", grammar: "Il/Elle doit = He/She must"}
+};
+
+var simpleDictFallback = {
+  "si": "if", "ne": "not", "pas": "not", "plus": "more", "très": "very",
+  "aussi": "also", "bien": "well", "mal": "bad", "tout": "all", "rien": "nothing",
+  "et": "and", "ou": "or", "mais": "but", "avec": "with", "dans": "in",
+  "pour": "for", "par": "by", "sur": "on", "à": "to/at", "de": "of/from",
+  "votre": "your", "notre": "our", "leur": "their", "mon": "my", "ton": "your",
+  "son": "his/her", "mes": "my (pl)", "tes": "your (pl)", "ses": "his/her (pl)",
+  "bonjour": "hello", "bonsoir": "good evening", "au revoir": "goodbye",
+  "c'est": "it is", "ce": "this", "ça": "that"
+};
+
+// ========================================
+// 🎯 CORE FUNCTIONALITY
+// ========================================
+
+var currentSpeed = 1.0;
+var sentencePlayCount = 0;
+
+// --- DICTIONARY LOOKUP ---
+function lookupWord(word) {
+  var cleanWord = word.toLowerCase()
+    .replace(/[.,!?;:'"()]/g, '')
+    .replace(/^(l'|d'|j'|m'|t'|s'|n'|c'|qu')/i, '')
+    .trim();
+  
+  if (frenchDict[cleanWord]) return frenchDict[cleanWord].def;
+  if (simpleDictFallback[cleanWord]) return simpleDictFallback[cleanWord];
+  
+  var variations = [
+    cleanWord.replace(/s$/, ''),
+    cleanWord.replace(/es$/, ''),
+    cleanWord.replace(/ent$/, 'er'),
+    cleanWord.replace(/ons$/, 'er'),
+    cleanWord.replace(/ez$/, 'er'),
+    cleanWord.replace(/é$/, 'er'),
+    cleanWord.replace(/ée$/, 'er')
+  ];
+  
+  for (var i = 0; i < variations.length; i++) {
+    if (frenchDict[variations[i]]) return frenchDict[variations[i]].def;
+    if (simpleDictFallback[variations[i]]) return simpleDictFallback[variations[i]];
+  }
+  
+  return null;
+}
+
+// --- SETUP MAIN WORD ---
+var mainContainer = document.getElementById("french-back");
+if (mainContainer) {
+  var mainText = mainContainer.innerText;
+  var mainWord = mainText.replace(/\s*\((fem|masc|verb)\)/gi, '').trim().toLowerCase();
+  
+  // Color coding
+  var fullText = mainText.toLowerCase();
+  if (fullText.includes("(fem)")) mainContainer.classList.add("fem-color");
+  else if (fullText.includes("(masc)")) mainContainer.classList.add("masc-color");
+  else if (fullText.includes("(verb)")) mainContainer.classList.add("verb-color");
+  else mainContainer.classList.add("default-color");
+  
+  // Setup enhanced features
+  var wordData = frenchDict[mainWord];
+  
+  if (wordData) {
+    // Frequency badge
+    if (wordData.freq) {
+      var freqClass = 'freq-' + wordData.freq;
+      var freqLabel = wordData.freq === 'high' ? '⭐ Common' : wordData.freq === 'medium' ? '📊 Useful' : '💎 Advanced';
+      document.getElementById('frequency-container').innerHTML = '<span class="frequency-badge ' + freqClass + '">' + freqLabel + '</span>';
+    }
+    
+    // Grammar tip
+    if (wordData.grammar) {
+      document.getElementById('grammar-container').innerHTML = '<div class="grammar-tip">' + wordData.grammar + '</div>';
+    }
+    
+    // Related words
+    if (wordData.related && wordData.related.length > 0) {
+      var html = '<div class="related-words">';
+      wordData.related.forEach(function(rel) {
+        html += '<span class="related-word" onclick="speakWord(\'' + rel + '\')">' + rel + '</span>';
+      });
+      html += '</div>';
+      document.getElementById('related-container').innerHTML = html;
+    }
+    
+    // Mnemonic
+    if (wordData.mnemonic) {
+      document.getElementById('mnemonic-container').innerHTML = '<div class="mnemonic-box">' + wordData.mnemonic + '</div>';
+    }
+  }
+  
+  // Setup typing practice
+  var typingInput = document.getElementById('typing-input');
+  typingInput.value = '';
+  typingInput.dataset.answer = mainWord;
+}
+
+// --- TYPING PRACTICE ---
+document.getElementById('typing-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    var input = this.value.toLowerCase().trim();
+    var answer = this.dataset.answer.toLowerCase();
+    
+    if (input === answer) {
+      this.classList.remove('incorrect');
+      this.classList.add('correct');
+      showConfetti();
+      showMotivation();
+    } else {
+      this.classList.remove('correct');
+      this.classList.add('incorrect');
+    }
+  }
+});
+
+document.getElementById('typing-input').addEventListener('input', function() {
+  this.classList.remove('correct', 'incorrect');
+});
+
+// --- INTERACTIVE CONTEXT SENTENCE ---
+var contextContainer = document.getElementById("context-sentence");
+if (contextContainer && !contextContainer.dataset.processed) {
+  var text = contextContainer.innerText.trim();
+  var words = text.split(" ");
+  var newHtml = "";
+  words.forEach(function(word) {
+    newHtml += "<span class='word-audio' onclick='handleClickBack(this)'>" + word + "<span class='phonetic-tooltip'></span></span> ";
+  });
+  contextContainer.innerHTML = newHtml;
+  contextContainer.dataset.processed = "true";
+}
+
+// --- CLICK/TAP HANDLER ---
+function handleClickBack(element) {
+  speakBack(element);
+
+  var word = element.childNodes[0].nodeValue.trim();
+  var phonetic = toEnglishPhonetics(word);
+  var meaning = lookupWord(word);
+  
+  var tooltipContent = "🔊 " + phonetic;
+  if (meaning) {
+    tooltipContent += "\n📖 " + meaning;
+  } else {
+    tooltipContent += "\n📖 (tap to hear)";
+  }
+
+  var tooltip = element.querySelector(".phonetic-tooltip");
+  tooltip.innerText = tooltipContent;
+  tooltip.style.visibility = "visible";
+  tooltip.style.opacity = "1";
+
+  setTimeout(function() {
+    tooltip.style.opacity = "0";
+    tooltip.style.visibility = "hidden";
+  }, 3500);
+}
+
+// --- AUDIO FUNCTIONS (Mobile-optimized) ---
+var voicesLoaded = false;
+var frenchVoices = [];
+
+// Load voices - critical for mobile
+function loadVoices() {
+  return new Promise(function(resolve) {
+    var voices = window.speechSynthesis.getVoices();
+    if (voices.length > 0) {
+      frenchVoices = voices.filter(function(v) { 
+        return v.lang.startsWith('fr');
+      });
+      voicesLoaded = true;
+      resolve();
+    } else {
+      // iOS needs this event
+      window.speechSynthesis.onvoiceschanged = function() {
+        voices = window.speechSynthesis.getVoices();
+        frenchVoices = voices.filter(function(v) { 
+          return v.lang.startsWith('fr');
+        });
+        voicesLoaded = true;
+        resolve();
+      };
+    }
+  });
+}
+
+function speakBackFull() {
+  sentencePlayCount++;
+  if (sentencePlayCount === 20) {
+    showAchievement('sentence_master');
+  }
+  
+  if (sentencePlayCount % 5 === 0) {
+    showMotivation();
+  }
+  
+  var el = document.getElementById('context-sentence');
+  var clone = el.cloneNode(true);
+  var tips = clone.getElementsByClassName("phonetic-tooltip");
+  while(tips.length > 0){ tips[0].parentNode.removeChild(tips[0]); }
+  speakText(clone.innerText);
+}
+
+function speakBack(element) {
+  var text = element.childNodes[0].nodeValue;
+  speakText(text);
+}
+
+function speakWord(word) {
+  if (!window.speechSynthesis) {
+    alert('Speech synthesis not supported on this device');
+    return;
+  }
+  
+  showWaveform();
+  
+  window.speechSynthesis.cancel();
+  
+  setTimeout(function() {
+    var msg = new SpeechSynthesisUtterance();
+    msg.text = word;
+    msg.rate = currentSpeed;
+    msg.lang = "fr-FR";
+    
+    if (frenchVoices.length > 0) {
+      msg.voice = frenchVoices[0];
+    }
+    
+    msg.onend = function() { hideWaveform(); };
+    msg.onerror = function(e) { 
+      console.log('Speech error:', e);
+      hideWaveform(); 
+    };
+    
+    window.speechSynthesis.speak(msg);
+  }, 50);
+}
+
+function speakText(text) {
+  if (!window.speechSynthesis) {
+    alert('Speech synthesis not supported on this device');
+    return;
+  }
+  
+  showWaveform();
+  
+  window.speechSynthesis.cancel();
+  
+  setTimeout(function() {
+    var msg = new SpeechSynthesisUtterance();
+    msg.text = text;
+    msg.rate = currentSpeed;
+    msg.lang = "fr-FR";
+    
+    if (frenchVoices.length > 0) {
+      msg.voice = frenchVoices[0];
+    }
+    
+    msg.onend = function() { hideWaveform(); };
+    msg.onerror = function(e) { 
+      console.log('Speech error:', e);
+      hideWaveform(); 
+    };
+    
+    window.speechSynthesis.speak(msg);
+  }, 50);
+}
+
+function showWaveform() {
+  document.getElementById('waveform').classList.add('playing');
+}
+
+function hideWaveform() {
+  document.getElementById('waveform').classList.remove('playing');
+}
+
+// --- PHONETIC ENGINE ---
+function toEnglishPhonetics(text) {
+  var s = text.toLowerCase();
+  s = s.replace(/oi/g, "wah"); s = s.replace(/eau/g, "oh"); s = s.replace(/au/g, "oh");
+  s = s.replace(/ou/g, "oo"); s = s.replace(/ch/g, "sh"); s = s.replace(/gn/g, "ny");
+  s = s.replace(/é/g, "ay"); s = s.replace(/è/g, "eh"); s = s.replace(/ê/g, "eh");
+  s = s.replace(/ai/g, "ay"); s = s.replace(/eu/g, "uh");
+  s = s.replace(/an/g, "ahn"); s = s.replace(/en/g, "ahn"); s = s.replace(/in/g, "an");
+  s = s.replace(/on/g, "ohn");
+  s = s.replace(/qu/g, "k"); s = s.replace(/ç/g, "s"); s = s.replace(/j/g, "zh");
+  s = s.replace(/(s|t|d|x|p)$/, "");
+  if (s.length > 2) s = s.replace(/e$/, "");
+  return s;
+}
+
+// Initialize voices on load
+loadVoices();
+</script>

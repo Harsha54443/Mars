@@ -1,0 +1,652 @@
+/* ========================================
+   📱 MOBILE-OPTIMIZED FRENCH ANKI - iPhone 13
+   ======================================== */
+
+/* --- CSS VARIABLES FOR THEMING --- */
+:root {
+  --bg-primary: #1a1a2e;
+  --bg-secondary: #16213e;
+  --text-primary: #eaeaea;
+  --text-secondary: #aaaaaa;
+  --accent-blue: #4facfe;
+  --accent-pink: #f48fb1;
+  --accent-green: #81fbb8;
+  --accent-gold: #ffd700;
+  --accent-purple: #a855f7;
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.15);
+}
+
+/* --- GLOBAL CARD SETTINGS --- */
+.card {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 18px;
+  text-align: center;
+  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  line-height: 1.5;
+  margin: 0;
+  padding: 15px;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- LIGHTWEIGHT BACKGROUND (reduced particles for performance) --- */
+.particles-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--accent-blue);
+  border-radius: 50%;
+  opacity: 0.2;
+  animation: float 20s infinite ease-in-out;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.2; }
+  90% { opacity: 0.2; }
+  100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+}
+
+/* --- CONFETTI (optimized) --- */
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+  display: none;
+}
+
+.confetti-container.active {
+  display: block;
+}
+
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  animation: confetti-fall 2.5s ease-out forwards;
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+}
+
+/* --- STREAK INDICATOR (for back card only) --- */
+.streak-container {
+  position: fixed;
+  top: 60px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  padding: 6px 12px;
+  z-index: 100;
+  animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(255, 100, 50, 0.3); }
+  50% { box-shadow: 0 0 15px rgba(255, 100, 50, 0.5); }
+}
+
+.streak-flame {
+  font-size: 20px;
+  animation: flame-dance 0.5s infinite alternate;
+}
+
+@keyframes flame-dance {
+  0% { transform: scale(1) rotate(-3deg); }
+  100% { transform: scale(1.05) rotate(3deg); }
+}
+
+.streak-count {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+/* --- MOTIVATIONAL MESSAGE --- */
+.motivation-banner {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+  padding: 18px 30px;
+  border-radius: 12px;
+  font-size: 20px;
+  font-weight: 700;
+  color: white;
+  z-index: 1001;
+  opacity: 0;
+  transition: all 0.3s ease;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  max-width: 90%;
+}
+
+.motivation-banner.show {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  animation: bounce-in 0.5s ease;
+}
+
+@keyframes bounce-in {
+  0% { transform: translate(-50%, -50%) scale(0); }
+  50% { transform: translate(-50%, -50%) scale(1.1); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* --- MAIN FRENCH WORD (optimized for mobile) --- */
+.french-main {
+  font-size: 36px;
+  font-weight: 700;
+  margin: 20px 0 15px 0;
+  position: relative;
+  z-index: 10;
+  animation: slide-in 0.4s ease-out;
+  word-break: break-word;
+}
+
+@keyframes slide-in {
+  0% { opacity: 0; transform: translateY(-15px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* --- WORD FREQUENCY BADGE --- */
+.frequency-badge {
+  display: inline-block;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+.freq-high { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+.freq-medium { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+.freq-low { background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; }
+
+/* --- GRAMMAR TIP BOX --- */
+.grammar-tip {
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+  border-left: 3px solid var(--accent-purple);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 12px auto;
+  max-width: 90%;
+  text-align: left;
+  font-size: 13px;
+  color: var(--text-secondary);
+  animation: fade-in 0.4s ease;
+}
+
+.grammar-tip::before {
+  content: "💡 ";
+}
+
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+/* --- MNEMONIC BOX --- */
+.mnemonic-box {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(236, 72, 153, 0.15));
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 12px auto;
+  max-width: 90%;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.mnemonic-box::before {
+  content: "🧠 Memory Trick: ";
+  font-weight: 600;
+  color: var(--accent-purple);
+}
+
+/* --- RELATED WORDS --- */
+.related-words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px auto;
+  max-width: 90%;
+}
+
+.related-word {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.related-word:active {
+  background: rgba(79, 172, 254, 0.3);
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  transform: scale(0.95);
+}
+
+/* --- TOOLTIP STYLING (Mobile optimized) --- */
+.word-audio {
+  position: relative;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-block;
+  -webkit-tap-highlight-color: transparent;
+  padding: 2px 4px;
+  margin: 0 2px;
+}
+
+.word-audio:active {
+  color: var(--accent-gold) !important;
+  transform: scale(1.05);
+}
+
+.phonetic-tooltip {
+  visibility: hidden;
+  background: rgba(20, 20, 40, 0.95);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  text-align: left;
+  border-radius: 10px;
+  padding: 10px 14px;
+  position: absolute;
+  z-index: 1000;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  font-size: 13px;
+  white-space: pre-line;
+  pointer-events: none;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+  font-weight: normal;
+  border: 1px solid var(--glass-border);
+  min-width: 140px;
+  max-width: 260px;
+}
+
+.phonetic-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border-width: 6px;
+  border-style: solid;
+  border-color: rgba(20, 20, 40, 0.95) transparent transparent transparent;
+}
+
+/* --- GENDER COLORS --- */
+.fem-color { 
+  color: var(--accent-pink);
+  text-shadow: 0 0 15px rgba(244, 143, 177, 0.3);
+}
+.masc-color { 
+  color: var(--accent-blue);
+  text-shadow: 0 0 15px rgba(79, 172, 254, 0.3);
+}
+.verb-color { 
+  color: var(--accent-green);
+  text-shadow: 0 0 15px rgba(129, 251, 184, 0.3);
+}
+.default-color { 
+  color: #ffffff; 
+}
+
+/* --- ENGLISH MEANING --- */
+.english-meaning {
+  font-size: 20px;
+  font-style: italic;
+  color: var(--text-secondary);
+  margin: 15px 0;
+  animation: fade-in 0.5s ease;
+}
+
+.hint-text {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 15px 0;
+  opacity: 0.7;
+}
+
+/* --- TYPING PRACTICE MODE (for back card) --- */
+.typing-practice {
+  margin: 20px auto;
+  max-width: 90%;
+}
+
+.typing-input {
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 20px;
+  text-align: center;
+  background: var(--glass-bg);
+  border: 2px solid var(--glass-border);
+  border-radius: 12px;
+  color: var(--text-primary);
+  outline: none;
+  transition: all 0.3s;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+}
+
+.typing-input:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 15px rgba(79, 172, 254, 0.3);
+}
+
+.typing-input.correct {
+  border-color: var(--accent-green);
+  background: rgba(129, 251, 184, 0.1);
+}
+
+.typing-input.incorrect {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+  animation: shake 0.4s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.typing-hint {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 8px;
+  opacity: 0.7;
+}
+
+/* --- DIVIDER LINE --- */
+.separator {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--glass-border), transparent);
+  margin: 20px 0;
+}
+
+/* --- CONTEXT BOX (Mobile optimized) --- */
+.context-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 12px auto;
+  max-width: 100%;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.2);
+  position: relative;
+  z-index: 10;
+  animation: slide-up 0.4s ease;
+}
+
+@keyframes slide-up {
+  0% { opacity: 0; transform: translateY(15px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.french-sentence {
+  font-size: 22px;
+  color: #ffffff;
+  margin-bottom: 15px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.english-sentence {
+  font-size: 16px;
+  color: var(--text-secondary);
+  margin-top: 15px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* --- WAVEFORM ANIMATION (simplified for mobile) --- */
+.waveform-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+  margin: 10px 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.waveform-container.playing {
+  opacity: 1;
+}
+
+.wave-bar {
+  width: 4px;
+  height: 8px;
+  background: linear-gradient(to top, var(--accent-blue), var(--accent-purple));
+  border-radius: 2px;
+  animation: wave 0.6s infinite ease-in-out;
+}
+
+.wave-bar:nth-child(1) { animation-delay: 0s; }
+.wave-bar:nth-child(2) { animation-delay: 0.1s; }
+.wave-bar:nth-child(3) { animation-delay: 0.2s; }
+.wave-bar:nth-child(4) { animation-delay: 0.1s; }
+.wave-bar:nth-child(5) { animation-delay: 0s; }
+
+@keyframes wave {
+  0%, 100% { height: 8px; }
+  50% { height: 22px; }
+}
+
+/* --- REPLAY BUTTON (Touch optimized) --- */
+.replay-button {
+  background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+  color: white;
+  border: none;
+  border-radius: 25px;
+  padding: 14px 28px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(79, 172, 254, 0.4);
+  transition: all 0.2s;
+  outline: none;
+  margin: 10px 0;
+  min-height: 48px;
+  -webkit-tap-highlight-color: transparent;
+  width: 100%;
+  max-width: 280px;
+}
+
+.replay-button:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 8px rgba(79, 172, 254, 0.3);
+}
+
+/* --- IMAGE OPTIMIZATION --- */
+.image-box {
+  margin: 20px auto;
+  max-width: 100%;
+}
+
+.image-box img {
+  border-radius: 12px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  border: 1px solid var(--glass-border);
+}
+
+/* --- SPECIAL FIX: FOR THE TOP MAIN WORD --- */
+.french-main .phonetic-tooltip {
+  bottom: auto;
+  top: 115%;
+}
+
+.french-main .phonetic-tooltip::after {
+  top: auto;
+  bottom: 100%;
+  border-color: transparent transparent rgba(20, 20, 40, 0.95) transparent;
+}
+
+/* --- XP PROGRESS BAR --- */
+.xp-bar-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  z-index: 100;
+}
+
+.xp-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-pink));
+  width: 0%;
+  transition: width 0.5s ease;
+}
+
+/* --- ACHIEVEMENT POPUP (Mobile optimized) --- */
+.achievement-popup {
+  position: fixed;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%) translateY(150%);
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--accent-gold);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 1000;
+  transition: transform 0.5s ease;
+  max-width: 85%;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+}
+
+.achievement-popup.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+.achievement-icon {
+  font-size: 28px;
+  flex-shrink: 0;
+}
+
+.achievement-text {
+  font-size: 13px;
+  text-align: left;
+}
+
+.achievement-title {
+  font-weight: 700;
+  color: var(--accent-gold);
+  margin-bottom: 2px;
+}
+
+/* --- ENSURE SAFE AREAS FOR NOTCH --- */
+@supports (padding: env(safe-area-inset-top)) {
+  .card {
+    padding-top: max(15px, env(safe-area-inset-top));
+    padding-bottom: max(15px, env(safe-area-inset-bottom));
+    padding-left: max(15px, env(safe-area-inset-left));
+    padding-right: max(15px, env(safe-area-inset-right));
+  }
+  
+  .xp-bar-container {
+    top: env(safe-area-inset-top);
+  }
+  
+  .streak-container {
+    top: calc(60px + env(safe-area-inset-top));
+  }
+}
+
+/* --- PREVENT TEXT SELECTION ON MOBILE --- */
+.word-audio, .related-word, .replay-button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* --- PERFORMANCE OPTIMIZATION --- */
+* {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* --- LANDSCAPE MODE ADJUSTMENTS --- */
+@media (orientation: landscape) {
+  .french-main {
+    font-size: 30px;
+    margin: 15px 0 10px 0;
+  }
+  
+  .french-sentence {
+    font-size: 20px;
+  }
+  
+  .context-card {
+    padding: 15px;
+  }
+}
+
+/* --- VERY SMALL DEVICES --- */
+@media (max-width: 360px) {
+  .french-main {
+    font-size: 32px;
+  }
+  
+  .french-sentence {
+    font-size: 20px;
+  }
+  
+  .english-meaning {
+    font-size: 18px;
+  }
+}
